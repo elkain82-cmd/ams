@@ -1,0 +1,553 @@
+/* =========================================================
+   Tabulator Custom Styles
+   - Base/Layout → Header → Rows/Cells → States → Utilities
+   ========================================================= */
+
+/* ===== 1) Base / Layout ===== */
+.tabulator {
+  border: none;
+  overflow: hidden;
+  background-color: #ffffff;
+  color: #000;
+  width: 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+
+/* 헤더 열과 데이터 열 너비 일치: 동일한 box-sizing으로 Tabulator가 준 width가 동일하게 적용되도록 */
+.tabulator .tabulator-header .tabulator-col,
+.tabulator .tabulator-cell {
+  box-sizing: border-box !important;
+}
+
+.tabulator {
+  font-family: inherit !important;
+  font-size: 12px !important; /* ← 12px 고정 지우기 */
+}
+
+/* Tabulator 안의 텍스트/헤더/셀/편집기까지 전부 상속 */
+.tabulator,
+.tabulator *,
+.tabulator input,
+.tabulator select,
+.tabulator textarea {
+  font-family: inherit !important;
+}
+
+/* ===== 2) Header (세련된 스카이·블루그레이 톤) ===== */
+.tabulator .tabulator-header {
+  /* 위→아래 미세 그라데이션으로 입체감, 채도 낮은 블루그레이 */
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%);
+  border-bottom: 1px solid #cbdae8; /* muted blue-grey 구분선 */
+  font-weight: 600; /* 700보다 가벼워서 더 세련됨 */
+  color: #334155; /* slate-700: 차분한 진한 회색블루 */
+  letter-spacing: 0.02em;
+}
+
+.tabulator .tabulator-header .tabulator-col {
+  background: transparent; /* 헤더 그라데이션이 그대로 보이도록 */
+  border-right: 1px solid rgba(203, 218, 232, 0.85); /* 컬럼 구분은 더 은은하게 */
+
+  text-align: center;
+  padding: 4px 12px;
+  min-height: 32px;
+}
+
+.tabulator .tabulator-header .tabulator-col.tabulator-range-highlight {
+  background-color: rgba(148, 163, 184, 0.2); /* slate-400 투명 오버레이 */
+  color: #1e293b;
+}
+
+.tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+  width: 100%;
+  text-align: center;
+}
+
+.tabulator .tabulator-header .tabulator-frozen.tabulator-frozen-left {
+  border-right: 1px solid rgba(203, 218, 232, 0.9);
+}
+
+/* 그룹 헤더(날짜 1일/2월…, 생성내역/사용현황): 이름/소속과 동일한 배경 + 좌우 마진 제거
+   - 그룹 셀에 padding 12px가 들어가면 240px 중 216px만 남아 서브와 데이터 열이 어긋남
+   - 그룹은 좌우 padding 0, 내부 col-content도 0으로 해서 240px 전부를 서브 컬럼이 쓰도록 */
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group {
+  padding-left: 0;
+  padding-right: 0;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%) !important;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-content {
+  padding-left: 0;
+  padding-right: 0;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%) !important;
+}
+
+/* 그룹 내 서브 컬럼(정기·포상·기타 등): 좌우 패딩 제거 → 80px 전부가 내용 영역이 되어 텍스트가 80px 기준으로 가운데 정렬됨
+   - 패딩이 있으면 80px 중 67px만 쓰여서 text-align: center가 어긋남 */
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols .tabulator-col {
+  padding-left: 0;
+  padding-right: 0;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-col-group .tabulator-col-group-cols .tabulator-col .tabulator-col-content {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ===== 3) Rows / Cells ===== */
+.tabulator .tabulator-row {
+  border-bottom: 1px solid rgb(226, 229, 231);
+  min-height: 32px;
+}
+
+.tabulator .tabulator-cell {
+  /* column divider */
+  border-right: 1px solid rgb(226, 229, 231);
+  min-height: 32px;
+}
+
+/*
+  세로 가운데 정렬 보정
+  - Tabulator 기본(.tabulator-cell)은 display:inline-block + padding:4px + vertical-align:middle 인데,
+    vertical-align은 '행 안에서 셀 박스끼리'의 정렬이고, 셀 *내부* 텍스트를 위아래 가운데로 두지는 않음.
+  - 행/셀에 height(예: 32px)가 잡히면 글자 한 줄(line-height 영역)은 셀 높이보다 작아서,
+    남는 공간이 아래쪽에 더 많이 보이거나 위쪽에 붙어 보이는 식으로 어색해질 수 있음.
+  - 체크 열은 이미 inline-flex로 중앙 정렬됨 → 동일하게 일반 데이터 셀도 flex로 맞춤 (편집 중 셀은 제외).
+  - flex를 사용하면 text-align 대신 justify-content로 가로 정렬을 제어해야 함.
+*/
+.tabulator .tabulator-row .tabulator-cell:not(.tabulator-editing):not([tabulator-field="__tg_check__"]) {
+  display: inline-flex !important;
+  align-items: center;
+}
+
+/* Tabulator hozAlign 속성에 따라 justify-content 자동 적용 */
+.tabulator .tabulator-cell[style*="text-align: left"] {
+  justify-content: flex-start;
+}
+
+.tabulator .tabulator-cell[style*="text-align: center"] {
+  justify-content: center;
+}
+
+.tabulator .tabulator-cell[style*="text-align: right"] {
+  justify-content: flex-end;
+}
+
+/* 행 선택 체크 열: frozen 포함 본문 셀·헤더 모두 체크박스 중앙 정렬 (기본 padding으로 어긋나던 현상 보정) */
+.tabulator .tabulator-header .tabulator-col[tabulator-field="__tg_check__"] {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  justify-content: center;
+}
+.tabulator .tabulator-header .tabulator-col[tabulator-field="__tg_check__"] .tabulator-col-content {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+.tabulator .tabulator-row .tabulator-cell[tabulator-field="__tg_check__"] {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  text-align: center;
+}
+.tabulator .tabulator-cell[tabulator-field="__tg_check__"] input[type="checkbox"] {
+  margin: 0;
+  vertical-align: middle;
+}
+
+.tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-left {
+  border-right: 1px solid rgb(226, 229, 231);
+}
+
+.tabulator .tabulator-cell:hover {
+  background-color: #ebebeb !important;
+}
+
+/* 마지막 컬럼 divider 제거 */
+.tabulator .tabulator-cell:last-child,
+.tabulator .tabulator-header .tabulator-col:last-child {
+  border-right: none;
+}
+
+.tabulator-row.tabulator-row-even {
+  background-color: rgb(246, 246, 248);
+}
+
+/* 편집 가능 셀 배경(기본) - 기본 배경 유지 */
+/* .tabulator .tabulator-cell.tabulator-editable {
+  background-color: #ffffd2;
+} */
+
+/* selected row */
+.tabulator .tabulator-row.tabulator-selected .tabulator-cell {
+  box-shadow: inset 0 0 0 9999px rgba(2, 6, 23, 0.06);
+}
+
+.tabulator-row.tabulator-selectable.tabulator-row-even:hover {
+  background-color: rgb(246, 246, 248);
+}
+
+.tabulator-row.tabulator-selectable.tabulator-row-odd:hover {
+  background-color: #fff;
+}
+
+.tabulator-row.tabulator-row-odd.tabulator-selected {
+  background-color: #e9f8ef;
+}
+
+.tabulator-row.tabulator-row-even.tabulator-selected {
+  background-color: #ddf3e6;
+}
+
+/* ✅ 선택(체크)된 행 hover: 기존 선택색보다 아주 살짝 진하게 */
+.tabulator-row.tabulator-row-odd.tabulator-selected:hover {
+  background-color: #dff3e8 !important; /* #e9f8ef 보다 한 톤 진하게 */
+}
+
+.tabulator-row.tabulator-row-even.tabulator-selected:hover {
+  background-color: #d3efdf !important; /* #ddf3e6 보다 한 톤 진하게 */
+}
+
+/* ===== 5) Utilities ===== */
+.tg-req {
+  margin-right: 6px;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+/* 편집 중인 행 하이라이트 - 연두색 */
+.tg-editing-row {
+  background-color: #e9f8ef !important;
+}
+
+/* 편집 중인 셀: 파란 테두리로 표시 */
+.tabulator .tabulator-cell.tg-editing-cell,
+.tabulator .tabulator-cell.tabulator-editing {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: -2px;
+}
+
+.tg-invalid-cell {
+  box-shadow: inset 0 0 0 2px #ef4444 !important;
+}
+
+/* Validation fail style */
+.tabulator-validation-fail {
+  outline: 2px solid #ef4444 !important;
+  outline-offset: -2px;
+}
+
+/* pending row */
+.tabulator .tabulator-row.tg-row-pending {
+  background: #fffbeb; /* amber-50 느낌 */
+  outline: 1px solid #fde68a; /* amber-200 느낌 */
+}
+
+.tabulator .tabulator-row.tg-row-pending:hover {
+  background: #fef3c7; /* amber-100 느낌 */
+}
+
+/* ✅ 날짜/일시 에디터: 줄바꿈 금지 + 한줄 정렬 */
+.tg-dt-editor,
+.tg-ymd-editor {
+  height: 100%;
+  max-height: 26px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  width: 100%;
+}
+
+/* 왼쪽 텍스트 input이 공간을 먹고, 오른쪽 버튼은 고정 */
+.tg-dt-input,
+.tg-ymd-input {
+  flex: 1 1 auto;
+  min-width: 0;      /* ✅ flex에서 줄바꿈/넘침 방지 핵심 */
+}
+
+/* 아이콘(버튼) 영역은 절대 줄바꿈 안되게 */
+.tg-dt-calbox,
+.tg-ymd-calbox {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* 버튼 자체가 아래로 밀리지 않게 */
+.tg-dt-btn,
+.tg-ymd-btn {
+  flex: 0 0 auto;
+  line-height: 1;
+  padding: 0 6px;
+  cursor: pointer;
+}
+
+/* (중요) Tabulator가 편집중 셀 overflow:hidden이면 아래가 잘려요 */
+.tabulator-cell.tabulator-editing {
+  overflow: visible !important;
+}
+
+/* input */
+.tabulator .tabulator-cell .tg-ymd-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  max-height: 26px;
+  box-sizing: border-box;
+
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 24px;
+
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.tabulator .tabulator-cell .tg-ymd-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(29, 104, 205, 0.25);
+}
+
+/* calendar button */
+.tabulator .tabulator-cell .tg-ymd-calbox {
+  position: relative;
+  height: 100%;
+  width: 26px;
+  flex: 0 0 26px;
+}
+
+.tabulator .tabulator-cell .tg-ymd-btn {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+
+  border: 1px solid #d1d5db; /* ✅ 3px 금지 */
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+.tabulator .tabulator-cell .tg-ymd-date {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ✅ 콤보 셀: 우측에 드롭다운 화살표 표시 */
+.tabulator .tabulator-cell.tg-cell-combo {
+  position: relative;
+  padding-right: 26px; /* 화살표 공간 */
+}
+
+/* 편집 가능한 셀일 때만 표시(원하면 tabulator-editable 조건 제거) */
+.tabulator .tabulator-cell.tg-cell-combo.tabulator-editable::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-35%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid rgba(55, 65, 81, 0.65); /* 회색 화살표 */
+  pointer-events: none;
+}
+
+/* 편집중엔 아이콘이 겹쳐보이면 숨김(선택) */
+.tabulator .tabulator-cell.tg-cell-combo.tabulator-editing::after {
+  opacity: 0.25;
+}
+
+/* ==============================
+  우측 상세 기준(active) 행 표시
+  - 선택(tabulator-selected) 여부와 무관하게 동일하게 보이게
+   ============================== */
+
+/* row는 pseudo element 위치 기준만 */
+.tabulator .tabulator-row.tg-active-row {
+  position: relative;
+}
+
+/* active 행: 선택/비선택/고정(frozen) 모두 동일하게 보이게 */
+.tabulator .tabulator-row.tg-active-row .tabulator-cell {
+  box-shadow:
+    inset 0 0 0 9999px rgba(124, 179, 66, 0.12),
+    /* tint */ inset 0 2px 0 rgba(124, 179, 66, 0.85),
+    /* top line */ inset 0 -2px 0 rgba(124, 179, 66, 0.85) !important; /* bottom line */
+}
+
+.tabulator .tabulator-row.tg-active-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: -0;
+  width: 5px;
+  background: #7cb342;
+  z-index: 9999; /* ✅ 핵심: frozen보다 위로 */
+  pointer-events: none;
+}
+
+/* =========================
+   DataTree: Toggle / Branch
+   ========================= */
+/* Lucide 느낌 토글 버튼 박스 */
+.tabulator .tg-tree-toggle {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  margin-left: 4px; /* ← "왼쪽이 더 필요" */
+  margin-right: 6px; /* ← 토글과 텍스트 간격 */
+
+  /* hover에서 더 눈에 띄게 */
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+/* 실제 chevron은 CSS로 그림 */
+.tabulator .tg-tree-toggle::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform-origin: 50% 50%;
+}
+
+.tabulator .tg-tree-toggle:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.tabulator .tg-tree-toggle:hover::before {
+  border-right-color: #334155; /* slate-700 */
+  border-bottom-color: #334155;
+}
+
+/* ✅ 접힘(>) 상태 색: 파랑 */
+.tabulator .tg-tree-toggle.tg-tree-collapsed::before {
+  border-right-color: #2563eb; /* blue-600 */
+  border-bottom-color: #2563eb;
+  transform: rotate(-45deg);
+}
+
+/* ✅ 펼침(v) 상태 색: 초록 */
+.tabulator .tg-tree-toggle.tg-tree-expanded::before {
+  border-right-color: #16a34a; /* green-600 */
+  border-bottom-color: #16a34a;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+/* ✅ hover: 더 눈에 띄게 (배경+테두리+글로우+살짝 커짐) */
+.tabulator .tabulator-data-tree-control:hover .tg-tree-toggle {
+  background: #0f172a; /* slate-900 */
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.18);
+  transform: scale(1.06);
+}
+
+/* hover 시 아이콘 색을 밝게 통일 (눈에 확 띄게) */
+.tabulator .tabulator-data-tree-control:hover .tg-tree-toggle::before {
+  border-right-color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.tabulator .tg-device-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4px; /* 토글 다음 */
+  margin-right: 6px; /* 텍스트와 간격 */
+  color: #0ea5e9;
+  opacity: 0.95;
+  pointer-events: none; /* ✅ 편집 클릭 방해 방지 */
+}
+
+/* ✅ 트리 컨트롤(토글/아이콘) baseline 여백 제거 */
+.tabulator .tg-tree-toggle,
+.tabulator .tg-device-icon {
+  vertical-align: middle;
+}
+
+.tabulator .tg-tree-toggle {
+  cursor: pointer !important;
+}
+
+/* Frozen column styling (Tabulator 5는 frozen을 position:sticky로 처리)
+   - tabulator-frozen-left는 '가장 오른쪽' 고정열에만 붙으므로, 좌측 고정 전체(No/이름/소속)는 :not(.tabulator-frozen-right)로 적용
+   - 이름/소속 헤더 배경이 다르게 보이지 않도록 col과 col-content 모두 동일 그라데이션 명시 */
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen:not(.tabulator-frozen-right) {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%) !important;
+  z-index: 11;
+}
+/* col과 직계 자식 col-content 모두 동일 그라데이션(첫 번째 고정열도 동일하게) */
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen:not(.tabulator-frozen-right) > .tabulator-col-content,
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen:not(.tabulator-frozen-right) .tabulator-col-content {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%) !important;
+}
+.tabulator .tabulator-row .tabulator-cell.tabulator-frozen:not(.tabulator-frozen-right) {
+  background-color: #ffffff !important;
+  z-index: 11;
+}
+.tabulator .tabulator-row.tabulator-row-even .tabulator-cell.tabulator-frozen:not(.tabulator-frozen-right) {
+  background-color: rgb(246, 246, 248) !important;
+}
+/* 고정 영역 끝(스크롤 구간과의 경계)에만 테두리·그림자 */
+.tabulator .tabulator-frozen.tabulator-frozen-left {
+  border-right: 2px solid #d1d5db;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.04);
+}
+
+.tabulator .tabulator-frozen.tabulator-frozen-right {
+  border-left: 2px solid #d1d5db;
+  z-index: 11;
+  background-color: #ffffff;
+}
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen.tabulator-frozen-right,
+.tabulator .tabulator-header .tabulator-col.tabulator-frozen.tabulator-frozen-right .tabulator-col-content {
+  background: linear-gradient(180deg, #f8fafc 0%, #eef4f9 50%, #e6eef6 100%) !important;
+}
+.tabulator .tabulator-row .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  background-color: #ffffff !important;
+}
+.tabulator .tabulator-row.tabulator-row-even .tabulator-cell.tabulator-frozen.tabulator-frozen-right {
+  background-color: rgb(246, 246, 248) !important;
+}
+
+/* Table holder background (empty space) */
+.tabulator .tabulator-tableholder {
+  background-color: #fefefe;
+}
+
+/* Placeholder text */
+.tabulator .tabulator-tableholder .tabulator-placeholder {
+  background-color: #fefefe;
+}
+
+.tabulator .tabulator-tableholder .tabulator-placeholder span {
+  color: #9ca3af;
+  font-size: 14px;
+}
