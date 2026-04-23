@@ -1,0 +1,35 @@
+---
+alwaysApply: true
+---
+
+AMS Repo Boundary / AMS 레포 경계
+
+[EN]
+Repository layout:
+- Frontend: ams-front/
+- Backend : ams-back/
+- Docs    : docs/
+
+Hard boundaries:
+- For frontend tasks, modify only `ams-front/**`.
+- For backend tasks, modify only `ams-back/**`.
+- Do NOT change both FE and BE in a single change unless explicitly requested.
+
+API contract rule:
+- Do not invent endpoints/fields silently.
+- If unclear, request/confirm Controller + DTO or OpenAPI reference, or mark the contract as "PROPOSED".
+
+[KR]
+레포 구조:
+- 프론트: ams-front/
+- 백엔드: ams-back/
+- 문서: docs/
+
+강제 경계:
+- 프론트 작업이면 `ams-front/**`만 수정한다.
+- 백엔드 작업이면 `ams-back/**`만 수정한다.
+- 사용자가 “양쪽 변경”을 명시하지 않으면 FE/BE를 동시에 수정하지 않는다.
+
+API 계약 규칙:
+- 엔드포인트/필드를 조용히 날조하지 않는다.
+- 불명확하면 Controller+DTO 또는 OpenAPI 근거를 요청/확인하거나, 계약을 "PROPOSED"로 표시한다.

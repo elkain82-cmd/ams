@@ -1,0 +1,25 @@
+---
+alwaysApply: true
+---
+
+AMS Mobile Rules (React Native / APK)
+
+[EN]
+React Native build strict order (no skipping):
+1) Fully reset Metro
+2) Uninstall app completely
+3) Clean Android build cache
+4) Full rebuild
+
+APK copy rule:
+- Only when explicitly requested, copy APK to: D:\88.develop\apk
+
+[KR]
+React Native 빌드 단계(생략 금지):
+1) Metro 완전 정리
+2) 앱 완전 제거
+3) Android 빌드 캐시 정리
+4) 완전한 재빌드
+
+APK 복사 규칙:
+- 사용자가 명시적으로 요청한 경우에만 APK를 "D:\88.develop\apk"로 복사한다.

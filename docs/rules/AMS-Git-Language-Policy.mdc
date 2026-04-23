@@ -1,0 +1,33 @@
+---
+alwaysApply: true
+---
+
+AMS Git & Language Policy
+
+[EN]
+- PR titles must be in English.
+- AWS descriptions must be in English.
+- Commit messages must be in Korean and encoded in UTF-8.
+
+Windows PowerShell (UTF-8 commit message):
+1) Save commit message as a UTF-8 text file.
+2) Commit using: `git commit -F <file>`
+3) Delete the temporary file after commit.
+
+Recommended:
+git config --global i18n.commitEncoding utf-8
+git config --global i18n.logOutputEncoding utf-8
+
+[KR]
+- PR 제목은 영어로 작성한다.
+- AWS 관련 설명은 영어로 작성한다.
+- 커밋 메시지는 한국어로 작성하며 UTF-8 인코딩을 유지한다.
+
+Windows PowerShell(UTF-8 커밋):
+1) 커밋 메시지를 UTF-8 텍스트 파일로 저장
+2) `git commit -F <file>`로 커밋
+3) 커밋 후 임시 파일 삭제
+
+권장 설정:
+git config --global i18n.commitEncoding utf-8
+git config --global i18n.logOutputEncoding utf-8

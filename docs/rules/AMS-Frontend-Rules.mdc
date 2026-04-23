@@ -1,0 +1,86 @@
+---
+globs: ams-front/**
+alwaysApply: false
+---
+
+AMS Frontend Rules (ams-front)
+
+[EN]
+Architecture (must follow):
+Page → Feature → Hook → API Layer → UI Component
+
+Placement:
+- Domain API: `src/@features/<domain>/api/**`
+- Domain hooks: `src/@features/<domain>/hooks/**`
+- Domain components: `src/@features/<domain>/components/**`
+- Page-only components: `src/@pages/**/components/**`
+- Common UI primitives: `src/@components/ui/**`
+- Common components: `src/@components/common/**`
+- Shared utilities: `src/@shared/**` or `src/@utils/**` (follow existing conventions)
+
+Prohibited:
+- Direct API calls inside UI components or JSX.
+- Heavy business logic inside JSX.
+- Overuse of `any`.
+
+Required UI states:
+- Must implement loading / error / empty states.
+
+Layout commonization:
+- If 2+ pages share scaffolding (header + filters + grid + footer),
+  extract shared layout under `src/@components/common/**`.
+- Shared layout components must be “dumb” (no API calls), use slot/composition.
+
+Tabulator commonization:
+- If Tabulator grid is used in 2+ pages, wrap it as an adapter component under `@components/common`
+  to standardize loading/empty/error UI and typed column definitions.
+- Data fetching stays outside (parent provides rows/cursor callbacks).
+
+Cursor pagination (FE):
+- Treat cursor as opaque string (never parse).
+- Request: cursor?, limit
+- Response: items, nextCursor (nullable)
+
+Vite/Env:
+- Use pnpm conventions for commands.
+- Use `import.meta.env` (never `process.env`).
+
+[KR]
+아키텍처(강제):
+Page → Feature → Hook → API Layer → UI Component
+
+배치:
+- 도메인 API: `src/@features/<domain>/api/**`
+- 도메인 훅: `src/@features/<domain>/hooks/**`
+- 도메인 컴포넌트: `src/@features/<domain>/components/**`
+- 페이지 전용: `src/@pages/**/components/**`
+- 공통 UI 프리미티브: `src/@components/ui/**`
+- 공통 컴포넌트: `src/@components/common/**`
+- 공용 유틸: `src/@shared/**` 또는 `src/@utils/**`(기존 관례)
+
+금지:
+- 컴포넌트/JSX 내부 직접 API 호출
+- JSX 내부 과도한 비즈니스 로직
+- `any` 남용
+
+필수 UI 상태:
+- loading / error / empty 상태 UI 필수
+
+레이아웃 공통화:
+- 2개 이상 페이지가 동일한 틀(헤더+필터+그리드+푸터)을 공유하면
+  `src/@components/common/**`로 공통 레이아웃 추출
+- 공통 레이아웃은 API 호출 금지(덤), 슬롯/합성 기반
+
+Tabulator 공통화:
+- Tabulator 그리드가 2개 이상 페이지에서 반복되면 `@components/common`에 어댑터로 래핑해
+  loading/empty/error UI 및 typed column 정의를 표준화한다.
+- 데이터 패칭은 밖에서(부모가 rows/cursor 콜백 제공), 어댑터는 렌더링/상호작용만 담당한다.
+
+프론트 커서 페이지네이션:
+- cursor 파싱 금지(불투명 문자열)
+- 요청: cursor?, limit
+- 응답: items, nextCursor(null 가능)
+
+Vite/환경변수:
+- 명령 언급 시 pnpm 기준
+- `import.meta.env` 사용(`process.env` 금지)

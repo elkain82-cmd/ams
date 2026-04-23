@@ -1,0 +1,64 @@
+---
+globs: ams-back/src/main/resources/db/migration/**
+alwaysApply: false
+---
+
+AMS DB Naming + Audit Fields (PostgreSQL / Flyway)
+
+0) 목적
+- 테이블/컬럼 네이밍을 표준화한다.
+- 모든 업무 테이블에 감사 필드 4종(SAVE/UPDATE)을 강제한다.
+
+1) 테이블(Table) 명명 규칙 (강제)
+- 규칙:
+  - TBL_<엔터티고유명칭약어>_<엔터티분류약어>
+  - 예: 설계변경이력 → TBL_PLAN_UPDT_H
+- 금지:
+  - TB_ 접두어 사용 금지(신규 생성/변경 모두 금지)
+
+2) 엔터티분류 약어(필수)
+- M: Master
+- D: Detail
+- N: traNsaction(내역)
+- H: History(이력)
+- R: Relationship(관계)
+- S: Summary(집계)
+- C: Code(코드)
+- L: Log(로그)
+- Q: seQuence(채번)
+- B: Backup(백업)
+- I: Interface(인터페이스)
+- T: Temporary(임시)
+- E: Etl(이행)
+- P: snaPshot(스냅샷)
+
+3) 컬럼(Column) 명명 규칙 (강제)
+- 표준 단어의 영문 약어 사용 + 대문자 + 언더스코어로 통일한다.
+- 예:
+  - 좌석코드: SEAT_CD
+  - 근무시작시간: WRK_STRT_TIME
+  - 총근무시간: TOT_WRK_TIME
+  - 사용여부: USE_YN
+
+4) 감사 필드(필수 4종) — 모든 “업무 테이블”에 포함 (강제)
+- 아래 4개 컬럼을 기본 포함한다:
+  - SAVE_DATE   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  - SAVE_USER   VARCHAR(20)
+  - UPDATE_DATE TIMESTAMPTZ
+  - UPDATE_USER VARCHAR(20)
+
+- 규칙:
+  - SAVE_DATE는 NOT NULL + DEFAULT NOW() 필수
+  - UPDATE_DATE/UPDATE_USER는 수정 시에만 채움(초기 NULL 허용)
+  - 감사 필드 관리는 “애플리케이션 방식” 또는 “DB 트리거 방식” 중 하나로만 일관되게 운영(혼용 금지)
+
+5) DDL 체크리스트(반려 기준)
+- 신규 테이블 생성 시 감사 필드 4종이 누락되면 반려한다.
+- 컬럼 NULL/NOT NULL은 반드시 명시한다.
+- 타입은 도메인에 맞는 정확한 타입을 사용하고 과도한 VARCHAR 남발을 금지한다.
+
+6) 출력 규칙(마이그레이션 생성 시)
+- Cursor가 Flyway SQL을 작성할 때:
+  - 테이블명이 TBL_ 규칙에 어긋나면 구현 대신 “수정 제안”부터 한다.
+  - TB_ 접두어가 등장하면 즉시 수정한다.
+  - 감사 필드 4종을 누락하지 않는다.

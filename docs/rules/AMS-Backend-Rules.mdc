@@ -1,0 +1,92 @@
+---
+globs: ams-back/**
+alwaysApply: false
+---
+
+AMS Backend Rules (ams-back)
+
+[EN]
+Layering (must keep):
+- Controller(api): HTTP concerns only (validation, mapping, status)
+- Application/UseCase: business logic + transactions
+- Domain: entities/VO/domain rules
+- Repository: interfaces + persistence
+
+Prohibited:
+- Business logic inside Controller
+- Exposing Entities directly in API responses
+- Domain depending on Infrastructure
+
+Transactions:
+- Declare transactions at UseCase/Application level only.
+- Domain must be transaction-agnostic.
+
+DTO:
+- Separate Request/Response DTOs.
+- Never expose Entities directly.
+
+Cursor pagination (BE, keyset/seek):
+- Stable ordering + tie-breaker required:
+  ORDER BY <sortKey> DESC, <id> DESC (or ASC/ASC)
+- Seek condition for DESC:
+  (sortKey < :sortKey) OR (sortKey = :sortKey AND id < :id)
+- Cursor must be opaque (encoded payload). Do not expose raw IDs/timestamps.
+- Validate cursor (decode fail/scope mismatch => 400).
+- Limit bounds: default 20, max 100 (unless project defines otherwise).
+- Fetch `limit + 1` to compute nextCursor.
+- Recommend index: (tenant/company, sortKey, id) aligned with query.
+
+DB/Flyway:
+- All schema changes via Flyway migrations under `src/main/resources/db/migration/`
+- Do not edit old migrations once applied; add a new version.
+
+Performance/testing:
+- Prevent N+1 issues (fetch strategy / query tuning).
+- Unit tests required for non-trivial Service/UseCase logic.
+
+Ops restart safety:
+- Before restart: check process/port → graceful stop → confirm termination → restart.
+- Never restart while an existing process is alive.
+
+[KR]
+레이어링(강제):
+- Controller(api): HTTP 관심사만(검증/매핑/상태코드)
+- Application/UseCase: 비즈니스 로직 + 트랜잭션
+- Domain: 엔티티/VO/도메인 규칙
+- Repository: 인터페이스 + 영속성 접근
+
+금지:
+- Controller에 비즈니스 로직
+- Entity를 API로 직접 노출
+- Domain이 Infrastructure에 의존
+
+트랜잭션:
+- 트랜잭션은 UseCase/Application 레벨에서만 선언
+- Domain은 트랜잭션 비의존
+
+DTO:
+- Request/Response DTO 분리
+- Entity 직접 노출 금지
+
+백엔드 커서 페이지네이션(키셋/Seek):
+- 안정 정렬 + 타이브레이커 필수:
+  ORDER BY <sortKey> DESC, <id> DESC (또는 ASC/ASC)
+- DESC 기준 다음 페이지 조건:
+  (sortKey < :sortKey) OR (sortKey = :sortKey AND id < :id)
+- cursor는 불투명(인코딩 payload) + raw id/timestamp 직접 노출 금지
+- cursor 검증 필수(디코딩 실패/스코프 불일치 => 400)
+- limit 제한: 기본 20, 최대 100(프로젝트 규칙 우선)
+- limit+1 조회로 nextCursor 산출
+- 권장 인덱스: (tenant/company, sortKey, id) 쿼리/정렬에 맞게
+
+DB/Flyway:
+- 스키마 변경은 Flyway(`src/main/resources/db/migration/`)로만
+- 적용된 과거 마이그레이션 수정 금지, 새 버전 추가
+
+성능/테스트:
+- N+1 방지(패치 전략/쿼리 튜닝)
+- 의미 있는 Service/UseCase 로직은 단위테스트 필수
+
+운영 재시작 안전:
+- 재시작 전: 프로세스/포트 확인 → 정상 종료 → 종료 확인 → 재기동
+- 기존 프로세스 살아있는 상태에서 재시작 금지
