@@ -1,0 +1,88 @@
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  flyway:
+    enabled: false
+    # ⬇ prod에서는 Flyway 비활성화 (마이그레이션은 수동으로 관리)
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres?sslmode=require
+    username: postgres.pbgjtddzztkyjicjchrbz
+    password: 입력해주세요! # 이곳에 DB 비밀번호를 적어주세요
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        ddl-auto: none
+        # ⬇ prod에서는 스키마 검증 비활성화 (Flyway가 실행되지 않으므로)
+
+server:
+  port: ${SERVER_PORT:8010}
+  address: 0.0.0.0
+  shutdown: graceful
+
+jwt:
+  secret: ${JWT_SECRET}
+  access-token-validity-in-milliseconds: ${JWT_ACCESS_TOKEN_VALIDITY:900000}
+  refresh-token-validity-in-milliseconds: ${JWT_REFRESH_TOKEN_VALIDITY:604800000}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:https://ams.com}
+  allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:/var/ams/uploads}
+  max-file-size: 52428800
+
+app:
+  upload:
+    # 프로필 이미지 저장 디렉토리 (프로덕션 서버 경로)
+    profile-dir: ${PROFILE_IMAGE_DIR:/ams/data/uploads/profile}
+    # nginx가 서빙하는 경로 (프론트엔드에서 사용)
+    profile-media-path: /media/profile
+
+logging:
+  level:
+    com.ams: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN
+  file:
+    name: /var/log/ams/application.log
+    max-size: 10MB
+    max-history: 30
+
+mail:
+  host: ${MAIL_HOST:mail.hyds.co.kr}
+  port: ${MAIL_PORT:587}
+  protocol: smtp
+  username: ${MAIL_USERNAME}
+  password: ${MAIL_PASSWORD}
+  default-from: ${MAIL_DEFAULT_FROM:no-reply@ams.com}
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.ssl.trust: ${MAIL_HOST:mail.hyds.co.kr}
+    mail.smtp.connectiontimeout: 10000
+    mail.smtp.timeout: 10000
+  receive:
+    host: ${MAIL_RECEIVE_HOST:mail.hyds.co.kr}
+    port: ${MAIL_RECEIVE_PORT:993}
+    protocol: imap
+    inbox-folder: INBOX
+    ssl-enable: true
+    auth: true

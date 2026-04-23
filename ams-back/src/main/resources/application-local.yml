@@ -1,0 +1,115 @@
+server:
+  port: 8010
+  address: 0.0.0.0 # React Native 접근을 위해 외부 접근 허용
+  ssl:
+    enabled: false # HTTPS 필요 시 true로 변경
+    # key-store: classpath:keystore.p12
+    # key-store-password: changeit
+    # key-store-type: PKCS12
+    # key-alias: localhost
+
+spring:
+  config:
+    activate:
+      on-profile: local
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres?sslmode=require
+    username: postgres.pbgjtddzztkyjicjchrbz
+    password: dhdladnjs1!
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Flyway 설정
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0 # baseline을 0으로 설정하여 V1부터 실행되도록 함
+    validate-on-migrate: false # 개발 환경에서만 false (스크립트 변경 시 검증 비활성화)
+    repair-on-migrate: true # 실패한 마이그레이션 자동 수정 (개발 환경에서만)
+    clean-disabled: false # local에서 clean 사용 허용
+    out-of-order: true
+
+jwt:
+  secret: ams-jwt-secret-key-for-development-please-change-in-production-min-256-bits
+  access-token-validity-in-milliseconds: 86400000 # 24시간
+  refresh-token-validity-in-milliseconds: 604800000 # 7일
+
+security:
+  crypto:
+    aes-key-base64: epOq6y3Go1ipHIim90QV30fsi9PB50PjxpJnteWxigY=
+
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:3001
+    # Vite 포트 충돌 시 3002~ 순으로 밀릴 수 있음
+    - http://localhost:3002
+    - http://localhost:3003
+    - http://localhost:5001
+    - http://localhost:5173
+    - http://192.168.1.100:3000
+    - http://192.168.1.100:19006
+    - http://10.0.2.2:8080
+  allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+file:
+  upload-dir: ./uploads
+  max-file-size: 52428800 # 50MB
+
+# 한국천문연구원 특일정보 API 키 (공공데이터포털 활용신청 후 발급)
+# 비어 있으면 공휴일 배치/API 호출 스킵
+app:
+  public-data:
+    spcde-info:
+      service-key: "69f06a10a12337e5e1c6c335da1790cf9dbc072ce28846c266c5466306ae6ff6"
+  upload:
+    # 프록시 모드: 로컬에서 업로드하면 원격 서버(VM)로 전달
+    mode: proxy
+    # 원격 서버 URL (프로필 이미지가 실제 저장되는 서버)
+    remote-server-url: https://amsdev.hyds.kr
+    # 미디어 URL 베이스 (프론트엔드에서 이미지 조회 시 사용)
+    media-base-url: https://amsdev.hyds.kr
+    # nginx가 서빙하는 경로
+    profile-media-path: /media/profile
+    # 로컬 임시 디렉토리 (프록시 모드에서는 사용하지 않음)
+    profile-dir: ./uploads/profile
+
+logging:
+  level:
+    com.ams: DEBUG
+    org.springframework.security: DEBUG
+
+mail:
+  host: mail.hyds.co.kr
+  port: 587
+  protocol: smtp
+  username: admin
+  password: hyds2104*
+  default-from: admin@hyds.co.kr
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.ssl.trust: mail.hyds.co.kr
+    mail.smtp.connectiontimeout: 10000
+    mail.smtp.timeout: 10000
+  receive:
+    host: mail.hyds.co.kr
+    port: 993
+    protocol: imap
+    inbox-folder: INBOX
+    ssl-enable: true
+    auth: true

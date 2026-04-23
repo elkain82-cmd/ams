@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: ams-back
+
+  profiles:
+    active: local
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none  # Flyway가 스키마를 관리하므로 Hibernate DDL 자동 생성 비활성화
+    properties:
+      hibernate:
+        format_sql: true
+        show_sql: false
+        use_sql_comments: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  default-consumes-media-type: application/json
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.ams: INFO
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  file:
+    name: logs/application.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  logback:
+    rollingpolicy:
+      max-file-size: 10MB
+      max-history: 30
+      total-size-cap: 300MB
+
+# 한국천문연구원 특일정보 API (공휴일/대체휴일 등)
+# 공공데이터포털(data.go.kr) 활용신청 후 인증키를 발급받아 설정
+app:
+  public-data:
+    spcde-info:
+      base-url: https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService
+      service-key: ""
+
+mail:
+  host: mail.hyds.co.kr
+  port: 587
+  protocol: smtp
+  username: admin
+  password: hyds2104*
+  default-from: admin@hyds.co.kr
+  provisioning:
+    domain: hyds.co.kr
+    default-password: password123
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.ssl.trust: mail.hyds.co.kr
+    mail.smtp.connectiontimeout: 10000
+    mail.smtp.timeout: 10000
+  receive:
+    host: mail.hyds.co.kr
+    port: 993
+    protocol: imap
+    inbox-folder: INBOX
+    ssl-enable: true
+    auth: true
+# 배치 실행 TTL: RUNNING 상태가 이 시간(시간) 초과 시 TIMEOUT 처리 후 재실행 가능
+batch:
+  execution:
+    ttl-hours: 2
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+      enabled: true

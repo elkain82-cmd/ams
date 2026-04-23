@@ -1,0 +1,117 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        // Flyway Gradle plugin이 사용할 DB 지원 모듈/드라이버
+        classpath 'org.flywaydb:flyway-database-postgresql:10.4.1'
+        classpath 'org.postgresql:postgresql:42.7.2'
+    }
+}
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.2.1'
+    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.flywaydb.flyway' version '10.4.1'
+}
+
+group = 'com.ams'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+    // Flyway Gradle plugin 전용 configuration
+    create("flyway")
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    // Spring Boot BOM이 Flyway 버전을 낮추는 것을 방지
+    dependencies {
+        dependency "org.flywaydb:flyway-core:10.4.1"
+        dependency "org.flywaydb:flyway-database-postgresql:10.4.1"
+    }
+}
+
+dependencies {
+    // Spring Boot Starters
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
+    // Database
+    runtimeOnly 'org.postgresql:postgresql'
+    
+    // Flyway
+    implementation 'org.flywaydb:flyway-core:10.4.1'
+    runtimeOnly 'org.flywaydb:flyway-database-postgresql:10.4.1'
+    // Flyway Gradle plugin용 DB 드라이버/모듈 (flywayClean/repair/migrate 실행에 필요)
+    add("flyway", "org.postgresql:postgresql:42.7.2")
+    add("flyway", "org.flywaydb:flyway-database-postgresql:10.4.1")
+    
+    // JWT
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.3'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.3'
+    
+    // Swagger / OpenAPI
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.3.0'
+
+    // Mail password hash (SHA512-CRYPT)
+    implementation 'commons-codec:commons-codec:1.21.0'
+    
+    // Lombok (IDE 호환성을 위해 최신 버전 명시)
+    compileOnly 'org.projectlombok:lombok:1.18.34'
+    annotationProcessor 'org.projectlombok:lombok:1.18.34'
+    
+    // Test
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// 콘솔 한글 인코딩 설정
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+bootRun {
+    // Windows 터미널 한글 인코딩 설정
+    jvmArgs = [
+        '-Dfile.encoding=UTF-8',
+        '-Dconsole.encoding=UTF-8',
+        '-Duser.language=ko',
+        '-Duser.country=KR'
+    ]
+    // 연차·월차 배치 1회 실행: -Drun.leave.batch.2026.company1=true 로 Boot JVM에 전달
+    if (System.getProperty('run.leave.batch.2026.company1') == 'true') {
+        jvmArgs += '-Drun.leave.batch.2026.company1=true'
+    }
+}
+
+// Flyway Configuration for Gradle Plugin
+flyway {
+    url = 'jdbc:postgresql://221.143.49.177:5432/ams-dev'
+    user = 'hydevops'
+    password = 'gksdud01!'
+    cleanDisabled = false
+    // 플러그인 실행 시 사용할 configuration 지정
+    configurations = ['flyway']
+}

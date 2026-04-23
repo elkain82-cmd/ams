@@ -1,0 +1,101 @@
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  flyway:
+    enabled: false
+    # ⬇ dev에서는 Flyway 비활성화 (로컬에서만 마이그레이션 실행)
+
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres?sslmode=require
+    username: postgres.pbgjtddzztkyjicjchrbz
+    password: 입력해주세요! # 이곳에 DB 비밀번호를 적어주세요
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        ddl-auto: none
+        # ⬇ dev에서는 스키마 검증 비활성화 (Flyway가 실행되지 않으므로)
+
+server:
+  port: 8010
+  address: 0.0.0.0  # React Native 접근을 위해 외부 접근 허용
+  ssl:
+    enabled: false # HTTPS 필요 시 true로 변경 (Mixed Content 방지)
+    # key-store: classpath:keystore.p12
+    # key-store-password: changeit
+    # key-store-type: PKCS12
+    # key-alias: amsdev
+
+jwt:
+  secret: ams-jwt-secret-key-for-development-please-change-in-production-min-256-bits
+  access-token-validity-in-milliseconds: 3600000      # 1시간
+  refresh-token-validity-in-milliseconds: 604800000  # 7일
+
+security:
+  crypto:
+    aes-key-base64: epOq6y3Go1ipHIim90QV30fsi9PB50PjxpJnteWxigY=
+
+cors:
+  allowed-origins:
+    - http://localhost:3000
+    - http://localhost:3001
+    - http://localhost:5001
+    - http://localhost:5173
+    - http://192.168.1.100:3000
+    - http://192.168.1.100:19006
+    - http://10.0.2.2:8080
+
+    # 개발 도메인
+    - https://amsdev.hyds.kr
+    - http://amsdev.hyds.kr
+
+  allowed-methods: GET,POST,PUT,DELETE,PATCH,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+  max-age: 3600
+
+file:
+  upload-dir: ./uploads
+  max-file-size: 52428800  # 50MB
+
+app:
+  upload:
+    # 프로필 이미지 저장 디렉토리 (VM 서버 경로)
+    profile-dir: /ams/data/uploads/profile
+    # nginx가 서빙하는 경로 (프론트엔드에서 사용)
+    profile-media-path: /media/profile
+
+logging:
+  level:
+    com.ams: DEBUG
+    org.springframework.security: DEBUG
+
+mail:
+  host: mail.hyds.co.kr
+  port: 587
+  protocol: smtp
+  username: admin
+  password: hyds2104*
+  default-from: admin@hyds.co.kr
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+    mail.smtp.ssl.trust: mail.hyds.co.kr
+    mail.smtp.connectiontimeout: 10000
+    mail.smtp.timeout: 10000
+  receive:
+    host: mail.hyds.co.kr
+    port: 993
+    protocol: imap
+    inbox-folder: INBOX
+    ssl-enable: true
+    auth: true

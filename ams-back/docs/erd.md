@@ -1,0 +1,576 @@
+# Ams 데이터베이스 ERD
+
+## Entity Relationship Diagram (Mermaid)
+
+```mermaid
+erDiagram
+    %% 멀티테넌시 (회사/법인)
+    TBL_COMPANIES ||--o{ TBL_USERS : "employs"
+    TBL_COMPANIES ||--o{ TBL_DEPARTMENTS : "has"
+    TBL_COMPANIES ||--o{ TBL_POSITIONS : "defines"
+    TBL_COMPANIES ||--o{ TBL_WORK_TYPES : "defines"
+    TBL_COMPANIES ||--o{ TBL_ROLES : "defines"
+    TBL_COMPANIES ||--o{ TBL_BOARDS : "owns"
+    
+    %% 사용자 인증 및 권한
+    TBL_USERS ||--o{ TBL_REFRESH_TOKENS : "has"
+    TBL_USERS }o--|| TBL_DEPARTMENTS : "belongs to"
+    TBL_USERS }o--|| TBL_POSITIONS : "has"
+    TBL_USERS }o--|| TBL_WORK_TYPES : "has"
+    TBL_USERS }o--o{ TBL_USER_ROLES : "has"
+    TBL_ROLES ||--o{ TBL_USER_ROLES : "assigned to"
+    
+    %% 조직
+    TBL_DEPARTMENTS ||--o{ TBL_DEPARTMENTS : "parent of"
+    TBL_DEPARTMENTS }o--o| TBL_USERS : "managed by (MANAGER_ID)"
+    
+    %% 메일
+    TBL_USERS ||--o{ TBL_MAIL_FOLDERS : "owns"
+    TBL_MAIL_FOLDERS ||--o{ TBL_MAIL_FOLDERS : "parent of"
+    TBL_USERS ||--o{ TBL_MAILS : "sends"
+    TBL_MAILS ||--o{ TBL_MAIL_RECIPIENTS : "has"
+    TBL_MAILS ||--o{ TBL_MAIL_ATTACHMENTS : "has"
+    TBL_USERS ||--o{ TBL_MAIL_RECIPIENTS : "receives"
+    TBL_MAIL_FOLDERS ||--o{ TBL_MAIL_RECIPIENTS : "contains"
+    
+    %% 전자결재
+    TBL_USERS ||--o{ TBL_APPROVAL_FORMS : "creates"
+    TBL_APPROVAL_FORMS ||--o{ TBL_APPROVAL_DOCUMENTS : "uses"
+    TBL_USERS ||--o{ TBL_APPROVAL_DOCUMENTS : "drafts"
+    TBL_APPROVAL_DOCUMENTS ||--o{ TBL_APPROVAL_LINES : "has"
+    TBL_APPROVAL_DOCUMENTS ||--o{ TBL_APPROVAL_ATTACHMENTS : "has"
+    TBL_USERS ||--o{ TBL_APPROVAL_LINES : "approves"
+    
+    %% 근태/휴가
+    TBL_USERS ||--o{ TBL_ATTENDANCE_RECORDS : "has"
+    TBL_USERS ||--o{ TBL_LEAVE_BALANCES : "has"
+    TBL_USERS ||--o{ TBL_LEAVE_REQUESTS : "requests"
+    TBL_LEAVE_TYPES ||--o{ TBL_LEAVE_REQUESTS : "categorizes"
+    TBL_LEAVE_REQUESTS }o--o| TBL_APPROVAL_DOCUMENTS : "linked to"
+    
+    %% 일정
+    TBL_USERS ||--o{ TBL_CALENDARS : "owns"
+    TBL_CALENDARS ||--o{ TBL_EVENTS : "contains"
+    TBL_USERS ||--o{ TBL_EVENTS : "creates"
+    TBL_EVENTS ||--o{ TBL_EVENT_ATTENDEES : "has"
+    TBL_USERS ||--o{ TBL_EVENT_ATTENDEES : "attends"
+    
+    %% 주소록
+    TBL_USERS ||--o{ TBL_CONTACTS : "owns"
+    TBL_USERS ||--o{ TBL_CONTACT_TAGS : "creates"
+    TBL_CONTACTS }o--o{ TBL_CONTACT_TAG_MAPPINGS : "tagged"
+    TBL_CONTACT_TAGS ||--o{ TBL_CONTACT_TAG_MAPPINGS : "tags"
+    
+    %% 게시판
+    TBL_BOARDS ||--o{ TBL_POSTS : "contains"
+    TBL_USERS ||--o{ TBL_POSTS : "writes"
+    TBL_POSTS ||--o{ TBL_POST_ATTACHMENTS : "has"
+    
+    %% 알림
+    TBL_USERS ||--o{ TBL_NOTIFICATIONS : "receives"
+    
+    %% 공통 코드
+    TBL_CODE_GROUPS ||--o{ TBL_CODES : "has"
+
+    TBL_CODE_GROUPS {
+        VARCHAR(50) CODE_GROUP_ID PK
+        VARCHAR(100) CODE_GROUP_NAME
+        TEXT DESCRIPTION
+        BOOLEAN IS_ACTIVE
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_CODES {
+        VARCHAR(50) CODE_ID PK
+        VARCHAR(50) CODE_GROUP_ID FK
+        VARCHAR(100) CODE_NAME
+        VARCHAR(100) CODE_VALUE
+        TEXT DESCRIPTION
+        INTEGER SORT_ORDER
+        BOOLEAN IS_ACTIVE
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_COMPANIES {
+        BIGINT ID PK "BIGSERIAL"
+        VARCHAR(100) NAME
+        VARCHAR(50) CODE UK
+        VARCHAR(255) ADDRESS
+        VARCHAR(20) PHONE
+        VARCHAR(255) EMAIL
+        BOOLEAN IS_ACTIVE
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_USERS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        VARCHAR(50) USER_ID UK
+        VARCHAR(255) PASSWORD
+        VARCHAR(100) NAME
+        VARCHAR(255) EMAIL UK
+        VARCHAR(20) PHONE
+        VARCHAR(20) MOBILE
+        VARCHAR(50) EMPLOYEE_NUMBER UK
+        VARCHAR(500) PROFILE_IMAGE_URL
+        BIGINT DEPARTMENT_ID FK
+        BIGINT POSITION_ID FK
+        BIGINT WORK_TYPE_ID FK
+        DATE JOIN_DATE
+        DATE RESIGN_DATE
+        DATE BIRTH_DATE
+        VARCHAR(20) STATUS
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_REFRESH_TOKENS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(500) TOKEN UK
+        TIMESTAMPTZ EXPIRES_AT
+        TIMESTAMPTZ SAVE_DATE
+    }
+
+    TBL_ROLES {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        VARCHAR(50) NAME UK
+        TEXT DESCRIPTION
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_USER_ROLES {
+        BIGINT USER_ID FK "PK"
+        BIGINT ROLE_ID FK "PK"
+    }
+
+    TBL_DEPARTMENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        BIGINT PARENT_ID FK
+        BIGINT MANAGER_ID FK "조직장"
+        VARCHAR(100) NAME
+        VARCHAR(50) CODE UK
+        INTEGER ORDER_INDEX
+        INTEGER DEPTH
+        VARCHAR(500) PATH
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_POSITIONS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        VARCHAR(50) NAME
+        INTEGER LEVEL
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_WORK_TYPES {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        VARCHAR(50) NAME
+        TEXT DESCRIPTION
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_MAIL_FOLDERS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(100) NAME
+        VARCHAR(20) TYPE
+        BIGINT PARENT_ID FK
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_MAILS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT SENDER_ID FK
+        VARCHAR(500) SUBJECT
+        TEXT BODY
+        BOOLEAN HAS_ATTACHMENT
+        TIMESTAMPTZ SENT_AT
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_MAIL_RECIPIENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT MAIL_ID FK
+        BIGINT RECIPIENT_ID FK
+        VARCHAR(10) TYPE
+        BOOLEAN IS_READ
+        BOOLEAN IS_STARRED
+        BIGINT FOLDER_ID FK
+        TIMESTAMPTZ READ_AT
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_MAIL_ATTACHMENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT MAIL_ID FK
+        VARCHAR(255) FILE_NAME
+        VARCHAR(500) FILE_PATH
+        BIGINT FILE_SIZE
+        VARCHAR(100) MIME_TYPE
+        TIMESTAMPTZ SAVE_DATE
+    }
+
+    TBL_APPROVAL_FORMS {
+        BIGINT ID PK "BIGSERIAL"
+        VARCHAR(200) NAME
+        VARCHAR(100) CATEGORY
+        TEXT FORM_JSON
+        BOOLEAN IS_ACTIVE
+        BIGINT CREATED_BY FK
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_APPROVAL_DOCUMENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT FORM_ID FK
+        VARCHAR(100) DOCUMENT_NUMBER UK
+        VARCHAR(500) TITLE
+        TEXT CONTENT
+        BIGINT DRAFTER_ID FK
+        VARCHAR(20) STATUS
+        TIMESTAMPTZ DRAFTED_AT
+        TIMESTAMPTZ COMPLETED_AT
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_APPROVAL_LINES {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT DOCUMENT_ID FK
+        BIGINT APPROVER_ID FK
+        VARCHAR(20) LINE_TYPE
+        INTEGER ORDER_INDEX
+        VARCHAR(20) STATUS
+        TEXT COMMENT
+        TIMESTAMPTZ ACTED_AT
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_APPROVAL_ATTACHMENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT DOCUMENT_ID FK
+        VARCHAR(255) FILE_NAME
+        VARCHAR(500) FILE_PATH
+        BIGINT FILE_SIZE
+        VARCHAR(100) MIME_TYPE
+        TIMESTAMPTZ SAVE_DATE
+    }
+
+    TBL_ATTENDANCE_RECORDS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        DATE WORK_DATE
+        TIMESTAMPTZ CHECK_IN_TIME
+        TIMESTAMPTZ CHECK_OUT_TIME
+        NUMERIC(5,2) WORK_HOURS
+        NUMERIC(5,2) OVERTIME_HOURS
+        VARCHAR(20) STATUS
+        TEXT NOTE
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_LEAVE_TYPES {
+        BIGINT ID PK "BIGSERIAL"
+        VARCHAR(50) NAME
+        NUMERIC(3,1) DEDUCT_DAYS
+        BOOLEAN IS_PAID
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_LEAVE_BALANCES {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        INTEGER YEAR
+        NUMERIC(4,1) TOTAL_DAYS
+        NUMERIC(4,1) USED_DAYS
+        NUMERIC(4,1) REMAINING_DAYS
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_LEAVE_REQUESTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        BIGINT LEAVE_TYPE_ID FK
+        DATE START_DATE
+        DATE END_DATE
+        NUMERIC(3,1) DAYS
+        TEXT REASON
+        BIGINT APPROVAL_DOCUMENT_ID FK
+        VARCHAR(20) STATUS
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_CALENDARS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(100) NAME
+        VARCHAR(20) COLOR
+        BOOLEAN IS_PUBLIC
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_EVENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT CALENDAR_ID FK
+        BIGINT CREATOR_ID FK
+        VARCHAR(500) TITLE
+        TEXT DESCRIPTION
+        VARCHAR(255) LOCATION
+        TIMESTAMPTZ START_DATETIME
+        TIMESTAMPTZ END_DATETIME
+        BOOLEAN IS_ALL_DAY
+        VARCHAR(500) RECURRENCE_RULE
+        VARCHAR(20) COLOR
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_EVENT_ATTENDEES {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT EVENT_ID FK
+        BIGINT USER_ID FK
+        VARCHAR(20) STATUS
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_CONTACTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(100) NAME
+        VARCHAR(255) EMAIL
+        VARCHAR(20) PHONE
+        VARCHAR(20) MOBILE
+        VARCHAR(200) COMPANY
+        VARCHAR(100) DEPARTMENT
+        VARCHAR(100) POSITION
+        TEXT ADDRESS
+        TEXT NOTE
+        BOOLEAN IS_FAVORITE
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_CONTACT_TAGS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(50) NAME
+        VARCHAR(20) COLOR
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_CONTACT_TAG_MAPPINGS {
+        BIGINT CONTACT_ID FK "PK"
+        BIGINT TAG_ID FK "PK"
+    }
+
+    TBL_BOARDS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT COMPANY_ID FK
+        VARCHAR(100) NAME
+        TEXT DESCRIPTION
+        VARCHAR(20) BOARD_TYPE
+        BOOLEAN IS_PUBLIC
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_POSTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT BOARD_ID FK
+        BIGINT AUTHOR_ID FK
+        VARCHAR(500) TITLE
+        TEXT CONTENT
+        INTEGER VIEW_COUNT
+        BOOLEAN IS_PINNED
+        TIMESTAMPTZ SAVE_DATE
+        BIGINT SAVE_USER
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+
+    TBL_POST_ATTACHMENTS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT POST_ID FK
+        VARCHAR(255) FILE_NAME
+        VARCHAR(500) FILE_PATH
+        BIGINT FILE_SIZE
+        VARCHAR(100) MIME_TYPE
+        TIMESTAMPTZ SAVE_DATE
+    }
+
+    TBL_NOTIFICATIONS {
+        BIGINT ID PK "BIGSERIAL"
+        BIGINT USER_ID FK
+        VARCHAR(50) TYPE
+        VARCHAR(500) TITLE
+        TEXT MESSAGE
+        VARCHAR(500) LINK_URL
+        BOOLEAN IS_READ
+        TIMESTAMPTZ READ_AT
+        TIMESTAMPTZ SAVE_DATE
+    }
+
+    TBL_SYSTEM_SETTINGS {
+        BIGINT ID PK "BIGSERIAL"
+        VARCHAR(100) SETTING_KEY UK
+        TEXT SETTING_VALUE
+        TEXT DESCRIPTION
+        TIMESTAMPTZ UPDATE_DATE
+        BIGINT UPDATE_USER
+    }
+```
+
+## 주요 특징
+
+### 1. 멀티테넌시 지원
+- `TBL_COMPANIES` 테이블로 회사/법인 구분
+- 주요 마스터/트랜잭션 테이블에 `COMPANY_ID` FK 추가
+
+### 2. 조직장 기반 결재선
+- `TBL_DEPARTMENTS.MANAGER_ID`: 조직장 지정
+- 결재 문서 작성 시 조직장을 자동으로 1차 결재자로 추가
+
+### 3. PostgreSQL 타입 사용
+- `BIGSERIAL`: 자동 증가 ID
+- `TIMESTAMPTZ`: TIME ZONE 포함 타임스탬프
+- `NUMERIC(p,s)`: 정밀도/소수점 명시
+- `INTEGER`: 정수형
+
+### 4. 감사 컬럼
+- `SAVE_DATE`, `SAVE_USER`: 생성 정보
+- `UPDATE_DATE`, `UPDATE_USER`: 수정 정보
+- Soft Delete 미사용 (물리 삭제)
+
+### 5. 매핑 테이블 복합 PK
+- `TBL_USER_ROLES`: (USER_ID, ROLE_ID)
+- `TBL_CONTACT_TAG_MAPPINGS`: (CONTACT_ID, TAG_ID)
+- 중복 방지 및 자동 인덱싱
+
+### 6. 공통 코드 테이블 ⭐ NEW!
+- `TBL_CODE_GROUPS`: 코드 그룹 정의
+- `TBL_CODES`: 실제 코드 데이터
+- **목적**: VARCHAR로 저장하던 상태/타입 값을 코드 테이블로 관리
+- **장점**: 
+  - 오타 방지
+  - 데이터 일관성 보장
+  - 새로운 값 추가 시 DDL 변경 불필요
+  - 다국어 지원 가능
+  - 정렬 순서 제어
+
+**적용 대상 (12개 코드 그룹)**:
+- `USER_STATUS`: 사용자 상태
+- `MAIL_FOLDER_TYPE`: 메일 폴더 타입
+- `MAIL_RECIPIENT_TYPE`: 메일 수신자 타입
+- `APPROVAL_DOCUMENT_STATUS`: 결재 문서 상태
+- `APPROVAL_LINE_TYPE`: 결재선 타입
+- `APPROVAL_LINE_STATUS`: 결재선 상태
+- `ATTENDANCE_STATUS`: 근태 상태
+- `LEAVE_REQUEST_STATUS`: 휴가 신청 상태
+- `EVENT_ATTENDEE_STATUS`: 일정 참석자 상태
+- `BOARD_TYPE`: 게시판 타입
+- `NOTIFICATION_TYPE`: 알림 타입
+- `DEVICE_TYPE`: 디바이스 타입
+
+## 테이블 개수
+
+- **총 34개 테이블** (코드 테이블 2개 추가)
+- **회사/법인**: 1개
+- **사용자/권한**: 4개
+- **조직/HR**: 3개
+- **메일**: 4개
+- **전자결재**: 4개
+- **근태/휴가**: 4개
+- **일정**: 3개
+- **주소록**: 3개
+- **게시판**: 3개
+- **알림**: 1개
+- **시스템**: 2개
+- **공통 코드**: 2개 ⭐ NEW!
+
+## 다음 단계
+
+1. ✅ ERD 다이어그램 생성
+2. ✅ PostgreSQL DDL 스크립트 작성
+3. ✅ Spring Boot JPA Entity 클래스 작성
+4. ✅ Flyway Migration 스크립트 작성
+5. ✅ 초기 Seed 데이터 스크립트 작성
+6. ✅ 공통 코드 테이블 추가 (V4__add_code_tables.sql)
+
+## 참고 문서
+
+- [코드 관리 가이드](code-management.md) - 공통 코드 테이블 사용법
+- [데이터베이스 설계](database-design.md) - 전체 DB 스키마 상세
+- [아키텍처](architecture.md) - 백엔드 아키텍처 설명
+
